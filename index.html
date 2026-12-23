@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NGS Student Portal</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NGS Portal" />
+  <meta name="theme-color" content="#b45309" />
+  <link
+    rel="apple-touch-icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='55%25' stop-color='%23d97706'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23gold)'/%3E%3Ccircle cx='90' cy='90' r='56' fill='none' stroke='%23fef3c7' stroke-width='4'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui, -apple-system, sans-serif' font-size='54' font-weight='900' fill='%23ffffff'%3ENGS%3C/text%3E%3C/svg%3E"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='55%25' stop-color='%23d97706'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23gold)'/%3E%3Ccircle cx='90' cy='90' r='56' fill='none' stroke='%23fef3c7' stroke-width='4'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui, -apple-system, sans-serif' font-size='54' font-weight='900' fill='%23ffffff'%3ENGS%3C/text%3E%3C/svg%3E"
+  />
+  <script>
+    document.addEventListener("contextmenu", (event) => event.preventDefault());
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      const blocked =
+        event.key === "F12" ||
+        ((event.ctrlKey || event.metaKey) && ["u", "s"].includes(key)) ||
+        (event.ctrlKey && event.shiftKey && ["i", "j", "c", "k"].includes(key));
+
+      if (blocked) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
+  </script>
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem("ngs_theme") || "gold";
+    } catch (e) {}
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #fffbeb 0%, #fef3c7 45%, #fde68a 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    input, textarea, [contenteditable="true"] {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .hidden { display: none !important; }
+    .muted { color: #78350f; font-size: 0.9rem; }
+
+    .logo-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: #ffffff;
+      padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+      border-radius: 999px;
+      border: 2px solid #f59e0b;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.16);
+    }
+    .logo-lockup img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .logo-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #1e293b;
+      line-height: 1.1;
+    }
+    .logo-sub {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #b45309;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #d97706 100%);
+    }
+    .login-card {
+      background: #fffdf7;
+      border: 2px solid #fbbf24;
+      border-radius: 20px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 45px rgba(69, 26, 3, 0.35);
+    }
+    .login-logo-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.15rem;
+    }
+    .login-card h1 {
+      font-size: 1.45rem;
+      text-align: center;
+      margin-bottom: 0.35rem;
+      color: #451a03;
+    }
+    .login-card p {
+      text-align: center;
+      margin-bottom: 1.3rem;
+    }
+    .field { margin-bottom: 1rem; }
+    .field label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: #451a03;
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 0.68rem 0.85rem;
+      border: 2px solid #fcd34d;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: #1e293b;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .custom-select-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .visually-hidden-select {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      height: 1px;
+      width: 1px;
+    }
+    .gold-dropdown-trigger {
+      width: 100%;
+      padding: 0.72rem 2.5rem 0.72rem 0.9rem;
+      border: 2px solid #d97706;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #451a03;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      text-align: left;
+      position: relative;
+      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.12);
+    }
+    .gold-dropdown-trigger::after {
+      content: "▾";
+      position: absolute;
+      right: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #92400e;
+      font-size: 0.95rem;
+    }
+    .gold-dropdown-trigger.placeholder {
+      color: #92400e;
+      font-weight: 600;
+    }
+    .gold-dropdown-trigger:focus {
+      outline: none;
+      border-color: #92400e;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28);
+    }
+    .gold-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 240px;
+      background: #fffdf7;
+      border: 2px solid #d97706;
+      border-radius: 12px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      box-shadow: 0 14px 28px rgba(69, 26, 3, 0.22);
+      z-index: 30;
+    }
+    .gold-dropdown-option {
+      width: 100%;
+      padding: 0.68rem 0.95rem;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #451a03;
+      background: #fffdf7;
+      border-radius: 0;
+      border-bottom: 1px solid #fde68a;
+    }
+    .gold-dropdown-option:last-child {
+      border-bottom: none;
+    }
+    .gold-dropdown-option:hover,
+    .gold-dropdown-option.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-gold {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+      color: #ffffff;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.35);
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-ghost-gold {
+      padding: 0.48rem 0.85rem;
+      background: rgba(254, 243, 199, 0.18);
+      color: #fef3c7;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      font-size: 0.85rem;
+    }
+    .btn-ghost-gold:hover { background: rgba(254, 243, 199, 0.28); }
+
+    .topbar {
+      background: linear-gradient(135deg, #451a03 0%, #92400e 55%, #b45309 100%);
+      color: #fffbeb;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border-bottom: 3px solid #fbbf24;
+      box-shadow: 0 6px 18px rgba(69, 26, 3, 0.2);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .topbar h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fef3c7;
+    }
+    .topbar-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem 2.5rem;
+    }
+    .welcome-banner {
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+      border-left: 6px solid #d97706;
+      border-radius: 14px;
+      padding: 0.9rem 1.2rem;
+      margin-bottom: 1.15rem;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #451a03;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.08);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.1rem;
+    }
+    .card-clock,
+    .card-schedule {
+      grid-column: 1 / -1;
+    }
+    .card {
+      border-radius: 18px;
+      padding: 1.3rem;
+      box-shadow: 0 10px 22px rgba(120, 53, 15, 0.1);
+      border: 2px solid #f59e0b;
+    }
+    .card h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-schedule {
+      background: linear-gradient(155deg, #ffffff 0%, #fef3c7 100%);
+      color: #451a03;
+    }
+    .card-clock {
+      background: linear-gradient(155deg, #fde68a 0%, #f59e0b 100%);
+      color: #291103;
+      border-color: #d97706;
+    }
+    .card-clock .muted { color: #451a03; font-weight: 600; }
+
+    .card-notes {
+      background: linear-gradient(155deg, #fffbeb 0%, #fde68a 100%);
+      color: #451a03;
+    }
+    .card-apps {
+      background: linear-gradient(155deg, #78350f 0%, #451a03 100%);
+      color: #fef3c7;
+      border-color: #fbbf24;
+    }
+    .card-apps h2 { color: #fde68a; }
+
+    .clock-time {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: #291103;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.01em;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 125px;
+      padding: 0.75rem;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: #1e293b;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #b45309;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    .app-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.7rem;
+    }
+    .app-links a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.95rem 0.7rem;
+      background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+      border: 2px solid #fbbf24;
+      border-radius: 14px;
+      color: #451a03;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .app-links a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(251, 191, 36, 0.35);
+    }
+
+    .schedule-controls {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .schedule-controls input[type="url"] {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.5rem 0.7rem;
+      border: 2px solid #fbbf24;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      background: #ffffff;
+    }
+    .schedule-controls button {
+      padding: 0.5rem 0.9rem;
+      background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+      color: #ffffff;
+      font-size: 0.85rem;
+    }
+    .schedule-controls button:hover { filter: brightness(1.08); }
+    #schedule-img {
+      width: 100%;
+      height: auto;
+      object-fit: fill;
+      border-radius: 12px;
+      border: 2px solid #fbbf24;
+      background: #ffffff;
+      display: block;
+    }
+
+    .settings-btn {
+      padding: 0.48rem 0.85rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-size: 0.85rem;
+    }
+    .login-settings-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 0.75rem;
+    }
+    .login-settings-row .settings-btn {
+      background: #fff7ed;
+      color: #451a03;
+      border-color: #d97706;
+    }
+    .settings-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+    }
+    .settings-card {
+      width: min(520px, 100%);
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 18px;
+      padding: 1.25rem;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.35rem;
+    }
+    .settings-header h2 { font-size: 1.25rem; }
+    .settings-close {
+      width: 36px;
+      height: 36px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 1.15rem;
+    }
+    .settings-description {
+      color: #64748b;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .theme-option {
+      display: block;
+      cursor: pointer;
+    }
+    .theme-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .theme-option-content {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+    .theme-option input:checked + .theme-option-content {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .theme-swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      flex: 0 0 auto;
+    }
+    .swatch-gold { background: linear-gradient(135deg, #f59e0b 50%, #451a03 50%); }
+    .swatch-white { background: linear-gradient(135deg, #ffffff 50%, #dbeafe 50%); }
+    .swatch-dark { background: linear-gradient(135deg, #0f172a 50%, #334155 50%); }
+    .swatch-blue { background: linear-gradient(135deg, #3b82f6 50%, #1e3a8a 50%); }
+
+    :root {
+      --page-bg: radial-gradient(circle at top, #fffbeb 0%, #fef3c7 45%, #fde68a 100%);
+      --surface: #fffdf7;
+      --surface-soft: #fffbeb;
+      --text: #1e293b;
+      --heading: #451a03;
+      --accent: #d97706;
+      --accent-strong: #92400e;
+      --topbar: linear-gradient(135deg, #451a03 0%, #92400e 55%, #b45309 100%);
+    }
+    :root[data-theme="white"] {
+      --page-bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1e293b;
+      --heading: #334155;
+      --accent: #94a3b8;
+      --accent-strong: #475569;
+      --topbar: linear-gradient(135deg, #475569 0%, #64748b 100%);
+    }
+    :root[data-theme="dark"] {
+      --page-bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #334155;
+      --text: #e2e8f0;
+      --heading: #f8fafc;
+      --accent: #64748b;
+      --accent-strong: #94a3b8;
+      --topbar: linear-gradient(135deg, #020617 0%, #1e293b 100%);
+    }
+    :root[data-theme="blue"] {
+      --page-bg: radial-gradient(circle at top, #eff6ff 0%, #dbeafe 45%, #bfdbfe 100%);
+      --surface: #f8fbff;
+      --surface-soft: #eff6ff;
+      --text: #172554;
+      --heading: #1e3a8a;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --topbar: linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #3b82f6 100%);
+    }
+
+    body { background: var(--page-bg); color: var(--text); }
+    .topbar { background: var(--topbar); }
+    .login-wrap { background: var(--topbar); }
+    .login-card, .card-schedule, .card-notes {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .welcome-banner {
+      background: var(--surface);
+      color: var(--heading);
+      border-left-color: var(--accent);
+    }
+    .card h2, .login-card h1, .field label { color: var(--heading); }
+    :root[data-theme="dark"] .muted { color: #cbd5e1; }
+    :root[data-theme="dark"] textarea,
+    :root[data-theme="dark"] .field input,
+    :root[data-theme="dark"] .field select,
+    :root[data-theme="dark"] .schedule-controls input {
+      background: #334155;
+      color: #f8fafc;
+      border-color: #64748b;
+    }
+    :root[data-theme="white"] .topbar,
+    :root[data-theme="blue"] .topbar,
+    :root[data-theme="gold"] .topbar { border-bottom-color: var(--accent); }
+    :root[data-theme="dark"] .card-schedule,
+    :root[data-theme="dark"] .card-notes,
+    :root[data-theme="dark"] .login-card { border-color: #475569; }
+
+    @media (max-width: 768px) {
+      .login-wrap {
+        align-items: flex-start;
+        padding: calc(0.75rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right)) calc(0.75rem + env(safe-area-inset-bottom)) calc(0.75rem + env(safe-area-inset-left));
+        overflow-y: auto;
+      }
+      .login-card {
+        margin: 0.5rem auto;
+        padding: 1.25rem;
+        max-width: 430px;
+      }
+      .topbar {
+        align-items: stretch;
+        padding: calc(0.75rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right)) 0.75rem calc(0.75rem + env(safe-area-inset-left));
+      }
+      .topbar-left,
+      .topbar-controls {
+        width: 100%;
+      }
+      .topbar-controls {
+        justify-content: flex-end;
+      }
+      .topbar-controls button {
+        min-height: 44px;
+      }
+      .container {
+        padding: 0 0.65rem 1.5rem;
+        margin-top: 0.75rem;
+      }
+      .welcome-banner {
+        font-size: 1.05rem;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .card {
+        padding: 0.85rem;
+        border-radius: 14px;
+      }
+      #schedule-img {
+        width: 100%;
+      }
+      .gold-dropdown-menu {
+        max-height: min(240px, 42vh);
+      }
+      .gold-dropdown-option,
+      .gold-dropdown-trigger,
+      .btn-gold,
+      .settings-btn,
+      .app-links a {
+        min-height: 44px;
+      }
+      .clock-time {
+        font-size: 1.85rem;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .logo-lockup {
+        gap: 0.45rem;
+      }
+      .logo-title {
+        font-size: 0.82rem;
+      }
+      .topbar h1 {
+        width: 100%;
+        font-size: 1rem;
+      }
+      .topbar-controls {
+        flex-wrap: wrap;
+      }
+      .topbar-controls button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="login-view" class="login-wrap">
+    <form class="login-card" id="login-form">
+      <div class="login-logo-row">
+        <div class="logo-lockup">
+          <img src="ngs-logo.png" alt="New Generation School Logo" />
+          <span>
+            <span class="logo-title">New Generation School</span>
+            <span class="logo-sub">NGS Cambodia</span>
+          </span>
+        </div>
+      </div>
+
+      <h1>Student Sign In</h1>
+      <p class="muted">Enter your name and choose your class to open your portal.</p>
+
+      <div class="field">
+        <label for="student-name">Name</label>
+        <input id="student-name" type="text" placeholder="Your name" required />
+      </div>
+
+      <div class="field">
+        <label for="class-dropdown-btn">Class</label>
+        <div class="custom-select-wrap" id="class-dropdown-wrap">
+          <select id="student-class" class="visually-hidden-select" required tabindex="-1" aria-hidden="true">
+            <option value="" disabled selected>Select your class</option>
+          </select>
+
+          <button type="button" id="class-dropdown-btn" class="gold-dropdown-trigger placeholder" aria-haspopup="listbox" aria-expanded="false">
+            Select your class
+          </button>
+
+          <div id="class-dropdown-menu" class="gold-dropdown-menu hidden" role="listbox">
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-gold">Sign In</button>
+      <div class="login-settings-row">
+        <button type="button" class="settings-btn" data-open-settings>Theme Settings</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="home-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-lockup">
+          <img src="ngs-logo.png" alt="New Generation School Logo" />
+          <span>
+            <span class="logo-title">NGS Portal</span>
+          </span>
+        </div>
+        <h1>The NGS Student's App</h1>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" class="settings-btn" data-open-settings>Settings</button>
+        <button id="logout-btn" type="button" class="btn-ghost-gold">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="welcome-title" class="welcome-banner">Welcome</div>
+
+      <div class="grid">
+        <div class="card card-clock">
+          <h2>Clock <span>⏰</span></h2>
+          <div id="clock-time" class="clock-time">--:--:--</div>
+          <div id="clock-date" class="muted">Loading date...</div>
+        </div>
+
+        <div class="card card-schedule">
+          <h2>Schedules <span>📅</span></h2>
+          <img id="schedule-img" alt="Selected class schedule" />
+        </div>
+
+        <div class="card card-notes">
+          <h2>Quick Notes <span>✏️</span></h2>
+          <textarea id="notes-input" placeholder="Write class reminders or homework notes..."></textarea>
+        </div>
+
+        <div class="card card-apps">
+          <h2>My Apps <span>✨</span></h2>
+          <div class="app-links">
+            <a id="ngs-cambodia-app" href="#" role="button">NGS Cambodia App</a>
+            <a id="school-reading-app" href="#" role="button">School Reading App</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div id="settings-modal" class="settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-card">
+      <div class="settings-header">
+        <h2 id="settings-title">Theme Settings</h2>
+        <button type="button" id="settings-close" class="settings-close" aria-label="Close settings">×</button>
+      </div>
+      <p class="settings-description">Choose a theme. Your selection is saved on this device.</p>
+      <div class="theme-grid">
+        <label class="theme-option">
+          <input type="radio" name="theme" value="gold" />
+          <span class="theme-option-content"><span class="theme-swatch swatch-gold"></span>Gold</span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="white" />
+          <span class="theme-option-content"><span class="theme-swatch swatch-white"></span>White</span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="dark" />
+          <span class="theme-option-content"><span class="theme-swatch swatch-dark"></span>Dark</span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="blue" />
+          <span class="theme-option-content"><span class="theme-swatch swatch-blue"></span>Blue</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script src="./khmer-chhankitek-calendar.js"></script>
+  <script>
+
+    const loginView = document.getElementById("login-view");
+    const homeView = document.getElementById("home-view");
+    const loginForm = document.getElementById("login-form");
+    const nameInput = document.getElementById("student-name");
+    const classSelect = document.getElementById("student-class");
+    const classDropdownBtn = document.getElementById("class-dropdown-btn");
+    const classDropdownMenu = document.getElementById("class-dropdown-menu");
+    let classOptions = [];
+    const welcomeTitle = document.getElementById("welcome-title");
+    const logoutBtn = document.getElementById("logout-btn");
+    const scheduleImg = document.getElementById("schedule-img");
+    const ngsCambodiaApp = document.getElementById("ngs-cambodia-app");
+    const schoolReadingApp = document.getElementById("school-reading-app");
+
+    function isIOSDevice() {
+      const platform = navigator.userAgent || navigator.platform || "";
+      return /iPad|iPhone|iPod/.test(platform) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function isAndroidDevice() {
+      return /Android/i.test(navigator.userAgent || "");
+    }
+
+    const appTargets = {
+      ngsCambodia: {
+        androidPackage: "edu.ngs.mobile.auxswot",
+        androidStore: "https://play.google.com/store/apps/details?id=edu.ngs.mobile.auxswot",
+        iosStore: "https://apps.apple.com/kh/app/ngs-cambodia/id6738461227",
+        iosSchemes: [
+          "edu.ngsV2.mobile.auxswot://",
+          "ngs-cambodia://",
+          "ngscambodia://"
+        ]
+      },
+      schoolReading: {
+        androidPackage: "com.reading.mobile.auxswot",
+        androidStore: "https://play.google.com/store/apps/details?id=com.reading.mobile.auxswot",
+        iosStore: "https://apps.apple.com/kh/app/school-reading/id6739805131",
+        iosSchemes: [
+          "com.sl.reading.mobile.app.auxswot://",
+          "school-reading://",
+          "schoolreading://"
+        ]
+      }
+    };
+
+    function openStore(storeUrl) {
+      window.location.href = storeUrl;
+    }
+
+    function openAndroidApp(target) {
+      const fallback = encodeURIComponent(target.androidStore);
+      window.location.href = `intent://open/#Intent;package=${target.androidPackage};S.browser_fallback_url=${fallback};end`;
+    }
+
+    let iosFallbackTimer = null;
+
+    function openIOSApp(target) {
+      const fallback = () => openStore(target.iosStore);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && iosFallbackTimer) {
+          clearTimeout(iosFallbackTimer);
+          iosFallbackTimer = null;
+        }
+      }, { once: true });
+
+      target.iosSchemes.filter(Boolean).forEach((scheme, index) => {
+        window.setTimeout(() => {
+          window.location.href = scheme;
+        }, index * 450);
+      });
+      iosFallbackTimer = window.setTimeout(fallback, 1800);
+    }
+
+    function configureAppLink(element, target) {
+      element.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (isIOSDevice()) {
+          openIOSApp(target);
+        } else if (isAndroidDevice()) {
+          openAndroidApp(target);
+        } else {
+          openStore(target.androidStore);
+        }
+      });
+    }
+
+    configureAppLink(ngsCambodiaApp, appTargets.ngsCambodia);
+    configureAppLink(schoolReadingApp, appTargets.schoolReading);
+
+    const schedulePages = {
+      "9NGS-B1": 1, "9NGS-C1": 2, "11NGS-C": 3, "8NGS-P1": 4,
+      "8NGS-B": 5, "8NGS-C": 6, "9NGS-P1": 7, "9NGS-P2": 8,
+      "10NGS-B": 9, "10NGS-C": 10, "10NGS-P1": 11, "12NGS-B": 12,
+      "12NGS-A": 13, "8NGS-P2": 14, "9NGS-B2": 15, "9NGS-C2": 16,
+      "11GT-ICT-Y2": 17, "11NGS-P": 18, "10NGS-P2": 19, "9NGS-P3": 20,
+      "8NGS-P3": 21, "7NGS-B": 22, "7NGS-C": 23, "7NGS-P": 24,
+      "10GT-ICT-Y1": 25, "10GT-Elec/Electro-Y1": 26, "10NGS-P3": 27,
+      "7NGS-BO": 28, "7NGS-CO": 29, "7NGS-PO": 30, "8NGS-BO": 31,
+      "9NGS-BO": 32, "9NGS-CO": 33
+    };
+
+    function populateClassControls() {
+      Object.keys(schedulePages).forEach((className) => {
+        const loginOption = document.createElement("option");
+        loginOption.value = className;
+        loginOption.textContent = className;
+        classSelect.appendChild(loginOption);
+
+        const dropdownOption = document.createElement("button");
+        dropdownOption.type = "button";
+        dropdownOption.className = "gold-dropdown-option";
+        dropdownOption.dataset.value = className;
+        dropdownOption.textContent = className;
+        dropdownOption.addEventListener("click", () => {
+          syncClassDropdown(className);
+          classDropdownMenu.classList.add("hidden");
+          classDropdownBtn.setAttribute("aria-expanded", "false");
+        });
+        classDropdownMenu.appendChild(dropdownOption);
+      });
+      classOptions = Array.from(classDropdownMenu.querySelectorAll(".gold-dropdown-option"));
+    }
+
+    populateClassControls();
+
+    function updateSchedule(studentClass) {
+      const page = schedulePages[studentClass];
+      if (!page) return;
+      scheduleImg.src = `schedule-pages/page-${String(page).padStart(2, "0")}.png`;
+      scheduleImg.alt = `${studentClass} schedule`;
+    }
+
+    const clockTime = document.getElementById("clock-time");
+    const clockDate = document.getElementById("clock-date");
+    const notesInput = document.getElementById("notes-input");
+    const settingsModal = document.getElementById("settings-modal");
+    const settingsClose = document.getElementById("settings-close");
+    const themeInputs = settingsModal.querySelectorAll('input[name="theme"]');
+
+    function applyTheme(theme) {
+      const validThemes = ["gold", "white", "dark", "blue"];
+      const selectedTheme = validThemes.includes(theme) ? theme : "gold";
+      document.documentElement.dataset.theme = selectedTheme;
+      localStorage.setItem("ngs_theme", selectedTheme);
+      themeInputs.forEach((input) => {
+        input.checked = input.value === selectedTheme;
+      });
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const themeColors = {
+        gold: "#b45309",
+        white: "#475569",
+        dark: "#0f172a",
+        blue: "#1d4ed8"
+      };
+      if (themeMeta) themeMeta.setAttribute("content", themeColors[selectedTheme]);
+    }
+
+    applyTheme(localStorage.getItem("ngs_theme") || "gold");
+
+    document.querySelectorAll("[data-open-settings]").forEach((button) => {
+      button.addEventListener("click", () => {
+        settingsModal.classList.remove("hidden");
+      });
+    });
+
+    settingsClose.addEventListener("click", () => {
+      settingsModal.classList.add("hidden");
+    });
+
+    settingsModal.addEventListener("click", (event) => {
+      if (event.target === settingsModal) settingsModal.classList.add("hidden");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") settingsModal.classList.add("hidden");
+    });
+
+    themeInputs.forEach((input) => {
+      input.addEventListener("change", () => applyTheme(input.value));
+    });
+
+    function syncClassDropdown(val) {
+      classSelect.value = val;
+      if (val) {
+        classDropdownBtn.textContent = val;
+        classDropdownBtn.classList.remove("placeholder");
+      } else {
+        classDropdownBtn.textContent = "Select your class";
+        classDropdownBtn.classList.add("placeholder");
+      }
+      classOptions.forEach((opt) => {
+        opt.classList.toggle("active", opt.dataset.value === val);
+      });
+    }
+
+    classDropdownBtn.addEventListener("click", () => {
+      const isOpen = !classDropdownMenu.classList.contains("hidden");
+      classDropdownMenu.classList.toggle("hidden", isOpen);
+      classDropdownBtn.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    classOptions.forEach((opt) => {
+      opt.addEventListener("click", () => {
+        syncClassDropdown(opt.dataset.value);
+        classDropdownMenu.classList.add("hidden");
+        classDropdownBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#class-dropdown-wrap")) {
+        classDropdownMenu.classList.add("hidden");
+        classDropdownBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    function showHome(name, studentClass) {
+      const activeClass = studentClass || "7NGS-C";
+      welcomeTitle.textContent = `Welcome, ${name} (${activeClass})`;
+      updateSchedule(activeClass);
+      loginView.classList.add("hidden");
+      homeView.classList.remove("hidden");
+    }
+
+    function showLogin() {
+      homeView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      syncClassDropdown("");
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const studentClass = classSelect.value;
+      if (!name || !studentClass) {
+        classDropdownBtn.focus();
+        return;
+      }
+      localStorage.setItem("ssw_user", name);
+      localStorage.setItem("ssw_class", studentClass);
+      showHome(name, studentClass);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("ssw_user");
+      showLogin();
+    });
+
+    notesInput.value = localStorage.getItem("ssw_notes") || "";
+    notesInput.addEventListener("input", () => {
+      localStorage.setItem("ssw_notes", notesInput.value);
+    });
+
+    function updateClock() {
+      const now = new Date();
+      clockTime.textContent = now.toLocaleTimeString();
+      clockDate.textContent = window.KhmerCalendar.formatKhmerDate(now, {
+        locale: "km",
+        format: "full",
+        useKhmerNumbers: true,
+        includeGregorianDate: true
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const savedUser = localStorage.getItem("ssw_user");
+    const savedClass = localStorage.getItem("ssw_class") || "7NGS-C";
+    if (savedUser) {
+      showHome(savedUser, savedClass);
+    }
+  </script>
+</body>
+</html>
