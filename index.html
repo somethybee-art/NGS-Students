@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NGS Portal" />
   <meta name="theme-color" content="#b45309" />
+  <link rel="manifest" href="./manifest.json" />
   <link
     rel="apple-touch-icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='55%25' stop-color='%23d97706'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23gold)'/%3E%3Ccircle cx='90' cy='90' r='56' fill='none' stroke='%23fef3c7' stroke-width='4'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui, -apple-system, sans-serif' font-size='54' font-weight='900' fill='%23ffffff'%3ENGS%3C/text%3E%3C/svg%3E"
@@ -331,6 +332,82 @@
       background: linear-gradient(155deg, #fffbeb 0%, #fde68a 100%);
       color: #451a03;
     }
+    .due-list {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .due-notifications {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+    .due-notifications button {
+      padding: 0.42rem 0.7rem;
+      background: #451a03;
+      color: #ffffff;
+      font-size: 0.82rem;
+    }
+    .due-notification-status {
+      color: #78350f;
+      font-size: 0.78rem;
+    }
+    .due-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(145px, 0.55fr);
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .due-lesson {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: 700;
+    }
+    .due-left {
+      display: grid;
+      justify-items: start;
+      gap: 0.45rem;
+    }
+    .due-custom-select {
+      position: relative;
+      width: 100%;
+    }
+    .due-custom-select .gold-dropdown-trigger {
+      padding: 0.48rem 2.1rem 0.48rem 0.65rem;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+    .due-custom-select .gold-dropdown-menu { z-index: 40; }
+    .due-custom-select .gold-dropdown-option { font-size: 0.88rem; }
+    .due-row { position: relative; }
+    .due-row:has(.due-custom-select .gold-dropdown-menu:not(.hidden)) { z-index: 50; }
+    .due-done {
+      padding: 0.35rem 0.65rem;
+      border: 1px solid #15803d;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 800;
+    }
+    .due-done.completed {
+      background: #166534;
+      color: #ffffff;
+    }
+    .due-done.hidden { display: none; }
+    .due-empty {
+      color: #78350f;
+      font-size: 0.88rem;
+    }
+    @media (max-width: 520px) {
+      .due-row {
+        grid-template-columns: 1fr;
+      }
+    }
     .card-apps {
       background: linear-gradient(155deg, #78350f 0%, #451a03 100%);
       color: #fef3c7;
@@ -444,51 +521,6 @@
       gap: 0.5rem;
       flex-wrap: wrap;
     }
-    .activity-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 110;
-      display: grid;
-      place-items: center;
-      padding: 1rem;
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(4px);
-    }
-    .activity-card {
-      width: min(620px, 100%);
-      max-height: calc(100vh - 2rem);
-      overflow-y: auto;
-      background: #ffffff;
-      color: #1e293b;
-      border-radius: 18px;
-      padding: 1.25rem;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
-    }
-    .activity-card .settings-header { margin-bottom: 0.5rem; }
-    .activity-note {
-      color: #64748b;
-      font-size: 0.82rem;
-      margin-bottom: 0.85rem;
-    }
-    .activity-list {
-      list-style: none;
-      display: grid;
-      gap: 0.65rem;
-    }
-    .activity-item {
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 0.75rem;
-      background: #f8fafc;
-    }
-    .activity-item strong { display: block; }
-    .activity-item span { color: #64748b; font-size: 0.82rem; }
-    .activity-actions {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 0.85rem;
-    }
-    .activity-empty { color: #64748b; text-align: center; padding: 1rem; }
     .settings-modal {
       position: fixed;
       inset: 0;
@@ -499,6 +531,37 @@
       background: rgba(15, 23, 42, 0.62);
       backdrop-filter: blur(4px);
     }
+    .first-run-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+    }
+    .first-run-card {
+      width: min(460px, 100%);
+      background: #fffdf7;
+      color: #1e293b;
+      border: 2px solid #f59e0b;
+      border-radius: 18px;
+      padding: 1.2rem;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.38);
+    }
+    .first-run-card h2 { color: #451a03; margin-bottom: 0.45rem; }
+    .first-run-card p { color: #64748b; font-size: 0.88rem; margin-bottom: 0.85rem; }
+    .first-run-actions { display: grid; gap: 0.55rem; }
+    .first-run-actions button {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+    }
+    .first-run-actions .secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .ios-install-help { display: none; color: #78350f; font-size: 0.82rem; margin-top: 0.65rem; }
     .settings-card {
       width: min(520px, 100%);
       max-height: calc(100vh - 2rem);
@@ -756,7 +819,6 @@
       <button type="submit" class="btn-gold">Sign In</button>
       <div class="login-settings-row">
         <button type="button" class="settings-btn" data-open-settings>Theme Settings</button>
-        <button type="button" class="settings-btn" data-open-activity>Owner Activity</button>
       </div>
     </form>
   </section>
@@ -774,7 +836,6 @@
       </div>
       <div class="topbar-controls">
         <button type="button" class="settings-btn" data-open-settings>Settings</button>
-        <button type="button" class="settings-btn" data-open-activity>Owner Activity</button>
         <button id="logout-btn" type="button" class="btn-ghost-gold">Sign Out</button>
       </div>
     </header>
@@ -795,8 +856,12 @@
         </div>
 
         <div class="card card-notes">
-          <h2>Quick Notes <span>✏️</span></h2>
-          <textarea id="notes-input" placeholder="Write class reminders or homework notes..."></textarea>
+          <h2>Lessons &amp; Homeworks Due <span>📚</span></h2>
+          <div class="due-notifications">
+            <button type="button" id="enable-due-notifications">Enable hourly notifications</button>
+            <span id="due-notification-status" class="due-notification-status">Notifications are not enabled.</span>
+          </div>
+          <div id="due-list" class="due-list"></div>
         </div>
 
         <div class="card card-apps">
@@ -838,21 +903,21 @@
     </div>
   </div>
 
-  <div id="activity-modal" class="activity-modal hidden" role="dialog" aria-modal="true" aria-labelledby="activity-title">
-    <div class="activity-card">
-      <div class="settings-header">
-        <h2 id="activity-title">Owner Sign-In Activity</h2>
-        <button type="button" id="activity-close" class="settings-close" aria-label="Close activity">×</button>
+  <div id="first-run-modal" class="first-run-modal hidden" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
+    <div class="first-run-card">
+      <h2 id="first-run-title">Set up NGS Portal</h2>
+      <p>Add the app to your home screen and allow notifications for due reminders.</p>
+      <div class="first-run-actions">
+        <button type="button" id="first-run-install" class="btn-gold">Add to Home Screen</button>
+        <button type="button" id="first-run-notifications" class="btn-gold">Allow Notifications</button>
+        <button type="button" id="first-run-close" class="secondary">Not now</button>
       </div>
-      <p class="activity-note">This browser-only list records sign-ins made on this device. It is not a secure owner account and cannot show sign-ins from other devices or users.</p>
-      <ul id="activity-list" class="activity-list"></ul>
-      <div class="activity-actions">
-        <button type="button" id="activity-clear" class="btn-ghost-gold">Clear Local Activity</button>
-      </div>
+      <p id="ios-install-help" class="ios-install-help">On iPhone/iPad: open Share, then choose Add to Home Screen.</p>
     </div>
   </div>
 
   <script src="./khmer-chhankitek-calendar.js"></script>
+  <script src="./schedule-lessons.js"></script>
   <script>
 
     const loginView = document.getElementById("login-view");
@@ -1003,7 +1068,14 @@
 
     const clockTime = document.getElementById("clock-time");
     const clockDate = document.getElementById("clock-date");
-    const notesInput = document.getElementById("notes-input");
+    const dueList = document.getElementById("due-list");
+    const enableDueNotificationsButton = document.getElementById("enable-due-notifications");
+    const dueNotificationStatus = document.getElementById("due-notification-status");
+    const firstRunModal = document.getElementById("first-run-modal");
+    const firstRunInstall = document.getElementById("first-run-install");
+    const firstRunNotifications = document.getElementById("first-run-notifications");
+    const firstRunClose = document.getElementById("first-run-close");
+    const iosInstallHelp = document.getElementById("ios-install-help");
     const settingsModal = document.getElementById("settings-modal");
     const settingsClose = document.getElementById("settings-close");
     const themeInputs = settingsModal.querySelectorAll('input[name="theme"]');
@@ -1027,6 +1099,54 @@
     }
 
     applyTheme(localStorage.getItem("ngs_theme") || "gold");
+
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || "") ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    function openFirstRunPrompt() {
+      if (localStorage.getItem("ngs_first_run_seen")) return;
+      if (isIOS) iosInstallHelp.style.display = "block";
+      firstRunModal.classList.remove("hidden");
+    }
+
+    firstRunInstall.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else if (isIOS) {
+        iosInstallHelp.style.display = "block";
+      } else {
+        iosInstallHelp.style.display = "block";
+        iosInstallHelp.textContent = "Use your browser menu and choose Install app or Add to Home Screen.";
+      }
+    });
+
+    firstRunNotifications.addEventListener("click", async () => {
+      await enableDueNotifications();
+      firstRunModal.classList.add("hidden");
+      localStorage.setItem("ngs_first_run_seen", "1");
+    });
+
+    firstRunClose.addEventListener("click", () => {
+      firstRunModal.classList.add("hidden");
+      localStorage.setItem("ngs_first_run_seen", "1");
+    });
+
+    window.addEventListener("load", openFirstRunPrompt);
 
     document.querySelectorAll("[data-open-settings]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -1083,6 +1203,10 @@
         classDropdownMenu.classList.add("hidden");
         classDropdownBtn.setAttribute("aria-expanded", "false");
       }
+      if (!e.target.closest(".due-custom-select")) {
+        document.querySelectorAll(".due-custom-select .gold-dropdown-menu").forEach((menu) => menu.classList.add("hidden"));
+        document.querySelectorAll(".due-custom-select .gold-dropdown-trigger").forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
+      }
     });
 
     function showHome(name, studentClass) {
@@ -1109,65 +1233,7 @@
       }
       localStorage.setItem("ssw_user", name);
       localStorage.setItem("ssw_class", studentClass);
-      recordLoginActivity(name, studentClass);
       showHome(name, studentClass);
-    });
-
-    const activityModal = document.getElementById("activity-modal");
-    const activityList = document.getElementById("activity-list");
-    const activityClose = document.getElementById("activity-close");
-    const activityClear = document.getElementById("activity-clear");
-
-    function loadLoginActivity() {
-      try {
-        const activity = JSON.parse(localStorage.getItem("ssw_login_activity") || "[]");
-        return Array.isArray(activity) ? activity : [];
-      } catch (error) {
-        return [];
-      }
-    }
-
-    function recordLoginActivity(name, studentClass) {
-      const activity = loadLoginActivity();
-      activity.unshift({ name, studentClass, timestamp: new Date().toISOString() });
-      localStorage.setItem("ssw_login_activity", JSON.stringify(activity.slice(0, 100)));
-    }
-
-    function renderLoginActivity() {
-      const activity = loadLoginActivity();
-      activityList.innerHTML = "";
-
-      if (!activity.length) {
-        activityList.innerHTML = '<li class="activity-empty">No sign-in activity on this browser yet.</li>';
-        return;
-      }
-
-      activity.forEach((entry) => {
-        const item = document.createElement("li");
-        item.className = "activity-item";
-        const name = document.createElement("strong");
-        name.textContent = `${entry.name} — ${entry.studentClass}`;
-        const time = document.createElement("span");
-        time.textContent = new Date(entry.timestamp).toLocaleString();
-        item.append(name, time);
-        activityList.appendChild(item);
-      });
-    }
-
-    document.querySelectorAll("[data-open-activity]").forEach((button) => {
-      button.addEventListener("click", () => {
-        renderLoginActivity();
-        activityModal.classList.remove("hidden");
-      });
-    });
-
-    activityClose.addEventListener("click", () => activityModal.classList.add("hidden"));
-    activityModal.addEventListener("click", (event) => {
-      if (event.target === activityModal) activityModal.classList.add("hidden");
-    });
-    activityClear.addEventListener("click", () => {
-      localStorage.removeItem("ssw_login_activity");
-      renderLoginActivity();
     });
 
     logoutBtn.addEventListener("click", () => {
@@ -1175,10 +1241,238 @@
       showLogin();
     });
 
-    notesInput.value = localStorage.getItem("ssw_notes") || "";
-    notesInput.addEventListener("input", () => {
-      localStorage.setItem("ssw_notes", notesInput.value);
+    function dueStorageKey(studentClass) {
+      return `ssw_due_${studentClass}`;
+    }
+
+    function dueDoneStorageKey(studentClass) {
+      return `ssw_due_done_${studentClass}`;
+    }
+
+    function loadDueSelections(studentClass) {
+      try {
+        const selections = JSON.parse(localStorage.getItem(dueStorageKey(studentClass)) || "{}");
+        return selections && typeof selections === "object" ? selections : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    let hourlyDueTimer = null;
+    let lastHourlyNotificationKey = "";
+
+    function updateDueNotificationStatus() {
+      if (!("Notification" in window)) {
+        dueNotificationStatus.textContent = "Notifications are not supported by this browser.";
+        enableDueNotificationsButton.disabled = true;
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        dueNotificationStatus.textContent = "Hourly notifications enabled. Keep this app open for browser delivery.";
+        enableDueNotificationsButton.textContent = "Hourly notifications enabled";
+        enableDueNotificationsButton.disabled = true;
+      } else if (Notification.permission === "denied") {
+        dueNotificationStatus.textContent = "Notifications are blocked. Enable them in browser/site settings.";
+        enableDueNotificationsButton.textContent = "Notifications blocked";
+      } else {
+        dueNotificationStatus.textContent = "Notifications are not enabled.";
+        enableDueNotificationsButton.textContent = "Enable hourly notifications";
+      }
+    }
+
+    async function enableDueNotifications() {
+      if (!("Notification" in window)) {
+        updateDueNotificationStatus();
+        return;
+      }
+      if (Notification.permission === "default") await Notification.requestPermission();
+      updateDueNotificationStatus();
+      scheduleHourlyDueNotifications();
+    }
+
+    enableDueNotificationsButton.addEventListener("click", enableDueNotifications);
+
+    function sendDueNotifications() {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+      const studentClass = localStorage.getItem("ssw_class") || "7NGS-C";
+      const selections = loadDueSelections(studentClass);
+      const now = new Date();
+      const timestamp = now.toLocaleString();
+
+      Object.entries(selections).forEach(([subject, type]) => {
+        const typeLabel = type === "homework" ? "Homework Due" : "Lessons Due";
+        new Notification(`Due reminder - ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`, {
+          body: `You have ${subject} ${typeLabel} Due\n${timestamp}`,
+          tag: `due-${studentClass}-${subject}-${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}`,
+          requireInteraction: true
+        });
+      });
+
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+
+    function scheduleHourlyDueNotifications() {
+      if (hourlyDueTimer) clearTimeout(hourlyDueTimer);
+
+      const runAtNextHour = () => {
+        const now = new Date();
+        const hourKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}`;
+        if (now.getMinutes() === 0 && hourKey !== lastHourlyNotificationKey) {
+          lastHourlyNotificationKey = hourKey;
+          sendDueNotifications();
+        }
+
+        const next = new Date(now);
+        next.setHours(now.getHours() + 1, 0, 0, 100);
+        hourlyDueTimer = window.setTimeout(runAtNextHour, Math.max(1000, next.getTime() - Date.now()));
+      };
+
+      runAtNextHour();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) scheduleHourlyDueNotifications();
     });
+    updateDueNotificationStatus();
+    if ("Notification" in window && Notification.permission === "granted") scheduleHourlyDueNotifications();
+
+    function renderDueLessons(studentClass) {
+      const lessons = window.scheduleLessons?.[studentClass] || [];
+      const selections = loadDueSelections(studentClass);
+      dueList.innerHTML = "";
+
+      if (!lessons.length) {
+        const empty = document.createElement("p");
+        empty.className = "due-empty";
+        empty.textContent = "No lessons were found for this schedule.";
+        dueList.appendChild(empty);
+        return;
+      }
+
+      lessons.forEach((lesson) => {
+        const row = document.createElement("div");
+        row.className = "due-row";
+
+        const left = document.createElement("div");
+        left.className = "due-left";
+
+        const name = document.createElement("span");
+        name.className = "due-lesson";
+        name.textContent = lesson;
+
+        const customSelect = document.createElement("div");
+        customSelect.className = "due-custom-select";
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "gold-dropdown-trigger";
+        trigger.setAttribute("aria-haspopup", "listbox");
+        trigger.setAttribute("aria-expanded", "false");
+        const menu = document.createElement("div");
+        menu.className = "gold-dropdown-menu hidden";
+        menu.setAttribute("role", "listbox");
+
+        const dueOptions = [
+          { value: "", label: "Not selected" },
+          { value: "lessons", label: "Lessons Due" },
+          { value: "homework", label: "Homework Due" }
+        ];
+        let selectedValue = selections[lesson] || "";
+
+        function syncDueTrigger(value) {
+          const option = dueOptions.find((item) => item.value === value) || dueOptions[0];
+          trigger.textContent = option.label;
+          trigger.classList.toggle("placeholder", !option.value);
+          Array.from(menu.children).forEach((item) => {
+            item.classList.toggle("active", item.dataset.value === option.value);
+          });
+        }
+
+        dueOptions.forEach((option) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "gold-dropdown-option";
+          item.dataset.value = option.value;
+          item.textContent = option.label;
+          item.addEventListener("click", () => {
+            selectedValue = option.value;
+            syncDueTrigger(selectedValue);
+            menu.classList.add("hidden");
+            trigger.setAttribute("aria-expanded", "false");
+
+            const updated = loadDueSelections(studentClass);
+            if (selectedValue) {
+              updated[lesson] = selectedValue;
+              enableDueNotifications();
+            } else {
+              delete updated[lesson];
+            }
+            localStorage.setItem(dueStorageKey(studentClass), JSON.stringify(updated));
+            if (!selectedValue) {
+              const doneSelections = JSON.parse(localStorage.getItem(dueDoneStorageKey(studentClass)) || "{}");
+              delete doneSelections[lesson];
+              localStorage.setItem(dueDoneStorageKey(studentClass), JSON.stringify(doneSelections));
+              done.classList.remove("completed");
+              done.textContent = "Done";
+            }
+            updateDoneVisibility();
+          });
+          menu.appendChild(item);
+        });
+
+        trigger.addEventListener("click", () => {
+          document.querySelectorAll(".due-custom-select .gold-dropdown-menu").forEach((otherMenu) => {
+            if (otherMenu !== menu) otherMenu.classList.add("hidden");
+          });
+          document.querySelectorAll(".due-custom-select .gold-dropdown-trigger").forEach((otherTrigger) => {
+            if (otherTrigger !== trigger) otherTrigger.setAttribute("aria-expanded", "false");
+          });
+          const isOpen = !menu.classList.contains("hidden");
+          menu.classList.toggle("hidden", isOpen);
+          trigger.setAttribute("aria-expanded", String(!isOpen));
+        });
+        syncDueTrigger(selectedValue);
+        customSelect.append(trigger, menu);
+
+        const done = document.createElement("button");
+        done.type = "button";
+        done.className = "due-done hidden";
+        done.textContent = "Done";
+
+        function updateDoneVisibility() {
+          done.classList.toggle("hidden", !selectedValue);
+        }
+
+        done.addEventListener("click", () => {
+          selectedValue = "";
+          syncDueTrigger("");
+
+          const dueSelections = loadDueSelections(studentClass);
+          delete dueSelections[lesson];
+          localStorage.setItem(dueStorageKey(studentClass), JSON.stringify(dueSelections));
+
+          const doneSelections = JSON.parse(localStorage.getItem(dueDoneStorageKey(studentClass)) || "{}");
+          delete doneSelections[lesson];
+          localStorage.setItem(dueDoneStorageKey(studentClass), JSON.stringify(doneSelections));
+
+          done.classList.remove("completed");
+          done.textContent = "Done";
+          updateDoneVisibility();
+        });
+
+        updateDoneVisibility();
+        left.append(name, done);
+        row.append(left, customSelect);
+        dueList.appendChild(row);
+      });
+    }
+
+    const originalShowHome = showHome;
+    showHome = function(name, studentClass) {
+      originalShowHome(name, studentClass);
+      renderDueLessons(studentClass || "7NGS-C");
+    };
 
     function updateClock() {
       const now = new Date();
