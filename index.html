@@ -1320,22 +1320,19 @@
     }
 
     function scheduleHourlyDueNotifications() {
-      if (hourlyDueTimer) clearTimeout(hourlyDueTimer);
+      if (hourlyDueTimer) clearInterval(hourlyDueTimer);
 
-      const runAtNextHour = () => {
+      const checkHourlyDueTime = () => {
         const now = new Date();
         const hourKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}`;
         if (now.getMinutes() === 0 && hourKey !== lastHourlyNotificationKey) {
           lastHourlyNotificationKey = hourKey;
           sendDueNotifications();
         }
-
-        const next = new Date(now);
-        next.setHours(now.getHours() + 1, 0, 0, 100);
-        hourlyDueTimer = window.setTimeout(runAtNextHour, Math.max(1000, next.getTime() - Date.now()));
       };
 
-      runAtNextHour();
+      checkHourlyDueTime();
+      hourlyDueTimer = window.setInterval(checkHourlyDueTime, 30000);
     }
 
     document.addEventListener("visibilitychange", () => {
