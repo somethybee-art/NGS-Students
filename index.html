@@ -338,23 +338,6 @@
       display: grid;
       gap: 0.55rem;
     }
-    .due-notifications {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.65rem;
-    }
-    .due-notifications button {
-      padding: 0.42rem 0.7rem;
-      background: #451a03;
-      color: #ffffff;
-      font-size: 0.82rem;
-    }
-    .due-notification-status {
-      color: #78350f;
-      font-size: 0.78rem;
-    }
     .due-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(145px, 0.55fr);
@@ -862,10 +845,6 @@
 
         <div class="card card-notes">
           <h2>Lessons &amp; Homeworks Due <span>📚</span></h2>
-          <div class="due-notifications">
-            <button type="button" id="enable-due-notifications">Enable hourly notifications</button>
-            <span id="due-notification-status" class="due-notification-status">Notifications are not enabled.</span>
-          </div>
           <div id="due-list" class="due-list"></div>
         </div>
 
@@ -911,10 +890,9 @@
   <div id="first-run-modal" class="first-run-modal hidden" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
     <div class="first-run-card">
       <h2 id="first-run-title">Set up NGS Portal</h2>
-      <p>Add the app to your home screen and allow notifications for due reminders.</p>
+      <p>Add the app to your home screen for quick access.</p>
       <div class="first-run-actions">
         <button type="button" id="first-run-install" class="btn-gold">Add to Home Screen</button>
-        <button type="button" id="first-run-notifications" class="btn-gold">Allow Notifications</button>
         <button type="button" id="first-run-close" class="secondary">Not now</button>
       </div>
       <p id="ios-install-help" class="ios-install-help">On iPhone/iPad: open Share, then choose Add to Home Screen.</p>
@@ -1074,11 +1052,8 @@
     const clockTime = document.getElementById("clock-time");
     const clockDate = document.getElementById("clock-date");
     const dueList = document.getElementById("due-list");
-    const enableDueNotificationsButton = document.getElementById("enable-due-notifications");
-    const dueNotificationStatus = document.getElementById("due-notification-status");
     const firstRunModal = document.getElementById("first-run-modal");
     const firstRunInstall = document.getElementById("first-run-install");
-    const firstRunNotifications = document.getElementById("first-run-notifications");
     const firstRunClose = document.getElementById("first-run-close");
     const iosInstallHelp = document.getElementById("ios-install-help");
     const settingsModal = document.getElementById("settings-modal");
@@ -1138,12 +1113,6 @@
         iosInstallHelp.style.display = "block";
         iosInstallHelp.textContent = "Use your browser menu and choose Install app or Add to Home Screen.";
       }
-    });
-
-    firstRunNotifications.addEventListener("click", async () => {
-      await enableDueNotifications();
-      firstRunModal.classList.add("hidden");
-      localStorage.setItem("ngs_first_run_seen", "1");
     });
 
     firstRunClose.addEventListener("click", () => {
@@ -1263,84 +1232,6 @@
       }
     }
 
-    let hourlyDueTimer = null;
-    let lastHourlyNotificationKey = "";
-
-    function updateDueNotificationStatus() {
-      if (!("Notification" in window)) {
-        dueNotificationStatus.textContent = "Notifications are not supported by this browser.";
-        enableDueNotificationsButton.disabled = true;
-        return;
-      }
-
-      if (Notification.permission === "granted") {
-        dueNotificationStatus.textContent = "Hourly notifications enabled. Keep this app open for browser delivery.";
-        enableDueNotificationsButton.textContent = "Hourly notifications enabled";
-        enableDueNotificationsButton.disabled = true;
-      } else if (Notification.permission === "denied") {
-        dueNotificationStatus.textContent = "Notifications are blocked. Enable them in browser/site settings.";
-        enableDueNotificationsButton.textContent = "Notifications blocked";
-      } else {
-        dueNotificationStatus.textContent = "Notifications are not enabled.";
-        enableDueNotificationsButton.textContent = "Enable hourly notifications";
-      }
-    }
-
-    async function enableDueNotifications() {
-      if (!("Notification" in window)) {
-        updateDueNotificationStatus();
-        return;
-      }
-      if (Notification.permission === "default") await Notification.requestPermission();
-      updateDueNotificationStatus();
-      scheduleHourlyDueNotifications();
-      if (Notification.permission === "granted") sendDueNotifications();
-    }
-
-    enableDueNotificationsButton.addEventListener("click", enableDueNotifications);
-
-    function sendDueNotifications() {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
-
-      const studentClass = localStorage.getItem("ssw_class") || "7NGS-C";
-      const selections = loadDueSelections(studentClass);
-      const now = new Date();
-      const timestamp = now.toLocaleString();
-
-      Object.entries(selections).forEach(([subject, type]) => {
-        const typeLabel = type === "homework" ? "Homework Due" : "Lessons Due";
-        new Notification(`Due reminder - ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`, {
-          body: `You have ${subject} ${typeLabel} Due\n${timestamp}`,
-          tag: `due-${studentClass}-${subject}-${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}`,
-          requireInteraction: true
-        });
-      });
-
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-    }
-
-    function scheduleHourlyDueNotifications() {
-      if (hourlyDueTimer) clearInterval(hourlyDueTimer);
-
-      const checkHourlyDueTime = () => {
-        const now = new Date();
-        const hourKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}`;
-        if (now.getMinutes() === 0 && hourKey !== lastHourlyNotificationKey) {
-          lastHourlyNotificationKey = hourKey;
-          sendDueNotifications();
-        }
-      };
-
-      checkHourlyDueTime();
-      hourlyDueTimer = window.setInterval(checkHourlyDueTime, 30000);
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) scheduleHourlyDueNotifications();
-    });
-    updateDueNotificationStatus();
-    if ("Notification" in window && Notification.permission === "granted") scheduleHourlyDueNotifications();
-
     function renderDueLessons(studentClass) {
       const lessons = window.scheduleLessons?.[studentClass] || [];
       const selections = loadDueSelections(studentClass);
@@ -1407,7 +1298,6 @@
             const updated = loadDueSelections(studentClass);
             if (selectedValue) {
               updated[lesson] = selectedValue;
-              enableDueNotifications();
             } else {
               delete updated[lesson];
             }
