@@ -946,7 +946,7 @@
           <div class="app-links">
             <a id="ngs-cambodia-app" href="#" role="button">NGS Cambodia</a>
             <a id="school-reading-app" href="#" role="button">School Reading</a>
-            <button type="button" id="google-lens-app">NGS Lens</button>
+            <a id="google-lens-app" href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">Google Lens</a>
           </div>
         </div>
       </div>
@@ -1034,7 +1034,6 @@
     const scheduleImg = document.getElementById("schedule-img");
     const ngsCambodiaApp = document.getElementById("ngs-cambodia-app");
     const schoolReadingApp = document.getElementById("school-reading-app");
-    const googleLensApp = document.getElementById("google-lens-app");
     const lensModal = document.getElementById("lens-modal");
     const lensClose = document.getElementById("lens-close");
     const lensCamera = document.getElementById("lens-camera");
@@ -1062,10 +1061,6 @@
       lensModal.classList.add("hidden");
     }
 
-    googleLensApp.addEventListener("click", () => {
-      lensModal.classList.remove("hidden");
-      lensStatus.textContent = "";
-    });
     lensClose.addEventListener("click", closeLens);
     lensModal.addEventListener("click", (event) => {
       if (event.target === lensModal) closeLens();
