@@ -911,7 +911,7 @@
           <div class="app-links">
             <a id="ngs-cambodia-app" href="#" role="button">NGS Cambodia</a>
             <a id="school-reading-app" href="#" role="button">School Reading</a>
-            <a id="google-lens-app" href="https://lens.google.com/?ep=ccm" rel="noopener noreferrer">Google Lens</a>
+            <a id="google-lens-app" href="#" role="button">Google Lens</a>
           </div>
         </div>
       </div>
@@ -1176,28 +1176,19 @@
 
     googleLensApp.addEventListener("click", (event) => {
       event.preventDefault();
-
-      const lensWebUrl = "https://lens.google.com/?ep=ccm";
-      const lensAppUrl = "googleapp://lens";
-
-      if (isIOSDevice() || isAndroidDevice()) {
-        let opened = false;
-        const cancelFallback = () => {
-          opened = true;
-        };
-        document.addEventListener("visibilitychange", cancelFallback, { once: true });
-        window.addEventListener("pagehide", cancelFallback, { once: true });
-
-        window.location.href = lensAppUrl;
+      if (isAndroidDevice()) {
+        window.location.href =
+          "intent:///#Intent;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fwww.google.com%2F;end";
+      } else if (isIOSDevice()) {
+        window.location.href = "googlechromes://";
         window.setTimeout(() => {
-          if (!opened && document.visibilityState === "visible") {
-            window.location.href = lensWebUrl;
+          if (document.visibilityState === "visible") {
+            window.location.href = "https://www.google.com/";
           }
         }, 1500);
-        return;
+      } else {
+        window.location.href = "googlechrome://";
       }
-
-      window.location.href = lensWebUrl;
     });
 
     const schedulePages = {
