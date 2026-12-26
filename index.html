@@ -911,7 +911,7 @@
           <div class="app-links">
             <a id="ngs-cambodia-app" href="#" role="button">NGS Cambodia</a>
             <a id="school-reading-app" href="#" role="button">School Reading</a>
-            <a id="google-lens-app" href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">Google Lens</a>
+            <a id="google-lens-app" href="https://lens.google.com/?ep=ccm" rel="noopener noreferrer">Google Lens</a>
           </div>
         </div>
       </div>
@@ -987,6 +987,7 @@
     const scheduleImg = document.getElementById("schedule-img");
     const ngsCambodiaApp = document.getElementById("ngs-cambodia-app");
     const schoolReadingApp = document.getElementById("school-reading-app");
+    const googleLensApp = document.getElementById("google-lens-app");
     const lensModal = document.getElementById("lens-modal");
     const lensClose = document.getElementById("lens-close");
     const lensCamera = document.getElementById("lens-camera");
@@ -1172,6 +1173,32 @@
 
     configureAppLink(ngsCambodiaApp, appTargets.ngsCambodia);
     configureAppLink(schoolReadingApp, appTargets.schoolReading);
+
+    googleLensApp.addEventListener("click", (event) => {
+      event.preventDefault();
+
+      const lensWebUrl = "https://lens.google.com/?ep=ccm";
+      const lensAppUrl = "googleapp://lens";
+
+      if (isIOSDevice() || isAndroidDevice()) {
+        let opened = false;
+        const cancelFallback = () => {
+          opened = true;
+        };
+        document.addEventListener("visibilitychange", cancelFallback, { once: true });
+        window.addEventListener("pagehide", cancelFallback, { once: true });
+
+        window.location.href = lensAppUrl;
+        window.setTimeout(() => {
+          if (!opened && document.visibilityState === "visible") {
+            window.location.href = lensWebUrl;
+          }
+        }, 1500);
+        return;
+      }
+
+      window.location.href = lensWebUrl;
+    });
 
     const schedulePages = {
       "9NGS-B1": 1, "9NGS-C1": 2, "11NGS-C": 3, "8NGS-P1": 4,
